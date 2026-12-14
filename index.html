@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>审判之外 · 12章多线视觉小说</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="tide.css" />
+  <link rel="stylesheet" href="ui_v2.css" />
+</head>
+<body>
+  <!-- 主游戏容器：data-theme 控制 p5 / yuzu / tomie / dangan / fate 五大视觉画风 -->
+  <div id="game-root" data-theme="p5">
+
+    <!-- 1. 实景背景层（双图平滑淡入切换） -->
+    <div id="bg-layer">
+      <img id="bg-img-a" class="bg-photo active" src="assets/bg_rain_avenue.jpg" alt="" />
+      <img id="bg-img-b" class="bg-photo" src="assets/bg_rain_avenue.jpg" alt="" />
+      <div class="bg-tint"></div>
+    </div>
+
+    <!-- 2. 剧情 CG 全屏演出层 -->
+    <div id="cg-layer" class="hidden">
+      <img id="cg-img" src="" alt="剧情 CG" />
+      <div class="cg-caption" id="cg-caption"></div>
+    </div>
+
+    <!-- 3. 实装动画资产与画风特效层 -->
+    <div id="fx-layer">
+      <!-- 动态叠加的 14 种动画素材容器 -->
+      <div id="fx-asset-rain" class="fx-screen-img hidden"><img src="assets/fx_rain.png" alt="" /></div>
+      <div id="fx-asset-fire" class="fx-screen-img hidden"><img src="assets/fx_fire.png" alt="" /></div>
+      <div id="fx-asset-police" class="fx-screen-img hidden"><img src="assets/fx_police_light.png" alt="" /></div>
+      <div id="fx-asset-cctv" class="fx-screen-img hidden"><img src="assets/fx_cctv_frame.png" alt="" /></div>
+      <div id="fx-asset-aura" class="fx-screen-img hidden"><img src="assets/fx_aura_red_green.png" alt="" /></div>
+      <div id="fx-asset-apple-burst" class="fx-screen-img hidden"><img src="assets/fx_apple_burst.png" alt="" /></div>
+      <div id="fx-asset-knife" class="fx-screen-img hidden"><img src="assets/fx_knife_glint.png" alt="" /></div>
+      <div id="fx-asset-embers" class="fx-screen-img hidden"><img src="assets/fx_embers_overlay.png" alt="" /></div>
+      <div id="fx-asset-rain-glass" class="fx-screen-img hidden"><img src="assets/fx_rain_glass.png" alt="" /></div>
+      <div id="fx-asset-feathers" class="fx-alpha-img hidden"><img src="assets/fx_black_feathers.png" alt="" /></div>
+      <div id="fx-asset-halftone-frame" class="fx-multiply-img hidden"><img src="assets/fx_halftone_frame.png" alt="" /></div>
+      <div id="fx-asset-p3r-shatter" class="fx-screen-img hidden"><img src="assets/fx_glass_shatter_p3r.png" alt="" /></div>
+      <div id="fx-asset-rebirth-veins" class="fx-screen-img fx-rebirth-veins hidden"><img src="assets/fx_rebirth_veins.png" alt="" /></div>
+
+      <!-- 道具特写弹窗：手表 18:25 / 纸条 / 摊开笔记 / 硫克侧影 / 送餐口 / 空砖墙 / 苹果粒子 -->
+      <div id="fx-prop-watch" class="fx-prop-popup hidden">
+        <div class="watch-wrap">
+          <img src="assets/fx_watch.png" alt="数字手表" />
+          <div class="watch-lcd" id="watch-lcd-time">18:25</div>
+        </div>
+      </div>
+      <div id="fx-prop-note" class="fx-prop-popup hidden">
+        <div class="note-wrap">
+          <img src="assets/fx_note_paper.png" alt="笔记纸条" />
+          <div class="note-overlay-text">两小时后 · 意外死亡<br><span>（预备保险）</span></div>
+        </div>
+      </div>
+      <div id="fx-prop-deathnote" class="fx-prop-popup hidden">
+        <div class="dn-wrap">
+          <img src="assets/fx_deathnote_open.png" alt="死亡笔记" />
+          <div class="dn-ink-text">川上 富江</div>
+        </div>
+      </div>
+      <div id="fx-prop-door" class="fx-prop-popup door-cinema hidden">
+        <div class="door-cinema-frame">
+          <img src="assets/fx_door_slot.png" alt="牢门送餐口" />
+          <div class="door-slot-scan"></div>
+        </div>
+      </div>
+      <div id="fx-prop-brick" class="fx-prop-popup brick-cinema hidden">
+        <div class="brick-cinema-stage">
+          <div class="brick-flashlight"></div>
+          <div class="brick-wall-wrap">
+            <img src="assets/fx_brick_wall_v2.jpg" class="brick-wall-img" alt="湿润苔藓石砖墙空洞" />
+            <div class="brick-void-glow"></div>
+            <img src="assets/fx_brick_stone_cover.png" class="brick-loose-stone-img" alt="可抽离石砖盖板" />
+            <div class="brick-dust d1"></div>
+            <div class="brick-dust d2"></div>
+            <div class="brick-dust d3"></div>
+            <div class="brick-dust d4"></div>
+            <div class="brick-dust d5"></div>
+            <div class="brick-dust d6"></div>
+            <div class="brick-dust d7"></div>
+          </div>
+          <div class="brick-empty-stamp">EMPTY // 笔记不翼而飞</div>
+        </div>
+      </div>
+      <div id="fx-prop-ryuk" class="fx-ryuk-edge hidden">
+        <img src="assets/fx_ryuk_shadow.png" alt="硫克探身" />
+      </div>
+      <div id="fx-apple-particles" class="hidden"></div>
+
+      <!-- CSS 画风滤镜层（黑白网点 / 暗角 / 柚子柔光 / 荧光粉 / P3R水下光束与几何遮罩） -->
+      <div id="fx-halftone" class="fx-overlay"></div>
+      <div id="fx-vignette" class="fx-overlay"></div>
+      <div id="fx-yuzu-sunlight" class="fx-overlay"></div>
+      <div id="fx-pink-splatter" class="fx-overlay"></div>
+
+      <!-- P3R 专属动效层：手绘水下丁达尔光束 + 边缘倾斜几何遮罩 + 点击水波纹 + 多边形玻璃碎裂 Canvas -->
+      <div id="p3r-caustics" class="fx-overlay">
+        <img class="p3r-caustics-tex" src="assets/fx_p3r_caustics.png" alt="" />
+        <div class="p3r-ray ray-1"></div>
+        <div class="p3r-ray ray-2"></div>
+        <div class="p3r-ray ray-3"></div>
+      </div>
+      <div id="p3r-corner-masks" class="fx-overlay">
+        <div class="p3r-geo-tl"></div>
+        <div class="p3r-geo-br"></div>
+      </div>
+      <!-- 21st.dev / React Bits Click Spark 高精度点击火花与流光粒子 Canvas -->
+      <canvas id="click-spark-canvas"></canvas>
+      <canvas id="p3r-shatter-canvas"></canvas>
+
+      <!-- 全屏斜切 Cut-In（支持实装 P3R/弹丸 角色眼部特写横幅） -->
+      <div id="fx-cutin" class="fx-cutin hidden">
+        <div class="cutin-band">
+          <img id="cutin-img" class="cutin-eye-bg hidden" src="" alt="" />
+          <div class="cutin-text-layer">
+            <div class="cutin-jp" id="cutin-sub">NO, THAT'S WRONG!</div>
+            <div class="cutin-main" id="cutin-title">那是谎言！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 借鉴 21st.dev logo-marquee：思考与推演过程双轨无限徽标跑马灯转场 -->
+      <div id="deduction-marquee" class="deduction-marquee hidden" aria-hidden="true">
+        <div class="marquee-kicker" id="marquee-kicker">DEDUCTION // 思维推演中…</div>
+        <div class="marquee-row row-left">
+          <div class="marquee-track" id="marquee-track-1"></div>
+        </div>
+        <div class="marquee-row row-right">
+          <div class="marquee-track" id="marquee-track-2"></div>
+        </div>
+      </div>
+
+      <!-- 借鉴 21st.dev lewitt-line-instructions：Sol LeWitt 概念线条与死亡笔记英文规则转场 -->
+      <div id="lewitt-transition" class="lewitt-transition hidden">
+        <canvas id="lewitt-canvas"></canvas>
+        <div class="lewitt-card">
+          <div class="lewitt-header" id="lewitt-header">WALL DRAWING // DEATH NOTE PROTOCOL</div>
+          <div class="lewitt-lines" id="lewitt-lines"></div>
+          <div class="lewitt-footer">CLICK TO PROCEED // 概念线条规则转场</div>
+        </div>
+      </div>
+
+      <!-- 借鉴 21st.dev ribbon-path-text：立体飘带曲线文字路径转场 -->
+      <div id="ribbon-transition" class="ribbon-transition hidden">
+        <svg class="ribbon-svg" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <path id="ribbonPath1" d="M -180 210 C 260 40, 560 430, 960 220 C 1220 90, 1440 240, 1660 150" />
+            <path id="ribbonPath2" d="M -160 520 C 240 680, 620 260, 1020 470 C 1260 590, 1460 410, 1680 510" />
+            <path id="ribbonPath3" d="M -140 360 C 320 220, 720 560, 1140 340 C 1340 230, 1490 360, 1660 320" />
+          </defs>
+          <!-- 飘带底带 -->
+          <use href="#ribbonPath1" class="ribbon-band band-1" />
+          <use href="#ribbonPath2" class="ribbon-band band-2" />
+          <use href="#ribbonPath3" class="ribbon-band band-3" />
+          <!-- 沿曲线高速流动的剧情文字 -->
+          <text class="ribbon-text t1" dy="9">
+            <textPath id="ribbon-tp-1" href="#ribbonPath1" startOffset="0%"></textPath>
+          </text>
+          <text class="ribbon-text t2" dy="9">
+            <textPath id="ribbon-tp-2" href="#ribbonPath2" startOffset="-25%"></textPath>
+          </text>
+          <text class="ribbon-text t3" dy="11">
+            <textPath id="ribbon-tp-3" href="#ribbonPath3" startOffset="-10%"></textPath>
+          </text>
+        </svg>
+        <div class="ribbon-center-badge">
+          <div class="ribbon-num" id="ribbon-num">CHAPTER 07</div>
+          <h2 class="ribbon-title" id="ribbon-title">再访</h2>
+          <p class="ribbon-sub" id="ribbon-sub">两个川上富江的镜面对峙</p>
+        </div>
+      </div>
+
+      <!-- 借鉴 21st.dev @21st/droste-word-tunnel：自动递归文字隧道章节转场 -->
+      <div id="droste-transition" class="droste-transition hidden">
+        <canvas id="droste-trans-canvas"></canvas>
+        <div class="droste-trans-badge">
+          <div class="droste-trans-num" id="droste-trans-num">CHAPTER 02</div>
+          <h2 class="droste-trans-title" id="droste-trans-title">端倪</h2>
+          <p class="droste-trans-sub" id="droste-trans-sub">死而复生的转学生</p>
+        </div>
+      </div>
+
+      <!-- 隐藏彩蛋：Cursor Spotlight（借鉴 21st.dev cursor-spotlight，对话内实时聚光灯探照隐藏线索） -->
+      <div id="cursor-spotlight-layer" class="hidden" aria-hidden="true">
+        <div class="spotlight-veil" id="spotlight-veil"></div>
+        <div class="spotlight-ring" id="spotlight-ring"></div>
+        <div class="spotlight-clues" id="spotlight-clues"></div>
+      </div>
+
+      <div id="fx-flash" class="fx-overlay"></div>
+    </div>
+
+    <!-- 4. 电影级画幅缩放转场（借鉴 21st.dev Stone House Scroll Hero - Villa Film） -->
+    <div id="chapter-card" class="hidden">
+      <div class="film-letterbox top"></div>
+      <div class="film-letterbox bottom"></div>
+      <div class="film-portal" id="film-portal">
+        <img class="film-portal-img" id="film-portal-img" src="assets/cg_00_op.jpg" alt="" />
+        <img class="chapter-card-bg" src="assets/ui_chapter_card.png" alt="" />
+        <div class="film-vignette"></div>
+      </div>
+      <div class="tide-track" aria-hidden="true"></div>
+      <div class="chapter-card-inner" id="chapter-card-inner">
+        <div class="cc-num" id="cc-num">CHAPTER 01</div>
+        <h2 class="cc-title" id="cc-title">初见</h2>
+        <p class="cc-sub" id="cc-sub">瓷砖墙暗巷与第一笔裁决</p>
+      </div>
+      <div class="film-scrub-bar">
+        <span class="film-scrub-label">点击进入　 /　 滚动加速</span>
+        <div class="film-scrub-track"><div class="film-scrub-fill" id="film-scrub-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- 5. 极简 P3R 风格顶部 HUD（左上角：日历/时刻/月相微件；右上角：仅留 2 枚圆形图标） -->
+    <header id="top-hud" class="hidden">
+      <div class="hud-left">
+        <div class="p3r-cal-hud" id="p3r-cal-hud">
+          <div class="p3r-moon-orb" title="月相随章节推进变化">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="moon-ring" cx="18" cy="18" r="15" />
+              <circle class="moon-lit" cx="18" cy="18" r="11" />
+              <circle class="moon-shadow" id="p3r-moon-shadow" cx="24" cy="18" r="11" />
+            </svg>
+          </div>
+          <div id="tide-day" aria-hidden="true"></div><div class="p3r-cal-meta">
+            <div class="p3r-cal-top">
+              <span class="p3r-cal-num" id="hud-chapter">PROLOGUE</span>
+              <span class="p3r-cal-time" id="hud-time-badge">RAIN NIGHT</span>
+            </div>
+            <div class="p3r-cal-bottom">
+              <strong id="hud-scene-title">審判ノ外</strong>
+              <em id="hud-theme-label">P5</em>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-fab" id="btn-chapters" title="12章目录 / 结局 / CG画廊">
+          <svg class="anim-icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><line class="m1" x1="4" y1="7" x2="20" y2="7"/><line class="m2" x1="4" y1="12" x2="20" y2="12"/><line class="m3" x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <button class="icon-fab" id="btn-settings-open" title="设置与控制中心（音效 / 配色 / 数值）">
+          <svg class="anim-icon icon-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 5.5 21st.dev 风格毛玻璃设置与控制中心弹窗（收纳全部开关、数值、配色与彩蛋） -->
+    <div id="settings-drawer" class="modal-backdrop hidden">
+      <div class="settings-panel">
+        <img class="modal-v2-corners" src="assets/ui_v2_modal_corners.png" alt="" aria-hidden="true" />
+        <div class="settings-header">
+          <div>
+            <span class="settings-kicker">CONTROL ROOM</span>
+            <h3>游戏设置</h3>
+          </div>
+          <button class="icon-fab small" id="btn-settings-close" title="关闭设置">✕</button>
+        </div>
+
+        <div class="settings-grid">
+          <!-- 卡片 1：音频与视觉动效开关（21st Switch 开关组） -->
+          <div class="settings-card">
+            <div class="sc-title">音频与视觉动效</div>
+            <div class="switch-row">
+              <div class="switch-info">
+                <strong>背景音乐 BGM</strong>
+                <small>随故事场景切换曲目</small>
+              </div>
+              <button class="ui-switch on" id="btn-bgm" role="switch" aria-checked="true"><span class="switch-thumb"></span></button>
+            </div>
+            <div class="slider-row">
+              <span>BGM 音量</span>
+              <input type="range" id="bgm-volume-slider" min="0" max="100" value="38" />
+              <b id="bgm-volume-val">38%</b>
+            </div>
+            <div id="music-box">
+              <div class="music-head"><label for="music-slot">场景配乐</label>
+                <select id="music-slot">
+                  <option value="home">主页</option><option value="daily">日常</option>
+                  <option value="suspense">悬疑</option><option value="horror">惊悚</option><option value="climax">对质</option>
+                </select>
+              </div>
+              <strong id="music-name"></strong>
+              <div class="music-actions">
+                <button type="button" id="music-import">导入音频或视频</button>
+                <button type="button" id="music-default">恢复默认</button>
+                <input id="music-file" type="file" accept="audio/*,video/mp4,video/webm,.m4a,.m4v,.mov,.flac" hidden>
+              </div>
+              <small id="music-status" role="status"></small>
+            </div>
+            <div class="switch-row">
+              <div class="switch-info">
+                <strong>交互合成音效 SFX</strong>
+                <small>按钮点击、玻璃碎裂、风铃音效</small>
+              </div>
+              <button class="ui-switch on" id="btn-sound" role="switch" aria-checked="true"><span class="switch-thumb"></span></button>
+            </div>
+            <div class="switch-row">
+              <div class="switch-info">
+                <strong>深海蓝白动效</strong>
+                <small>水下光束与人物轮廓光</small>
+              </div>
+              <button class="ui-switch" id="btn-p3r" role="switch" aria-checked="false"><span class="switch-thumb"></span></button>
+            </div>
+            <div class="switch-row" id="row-spotlight-switch">
+              <div class="switch-info">
+                <strong>对话内聚光灯探照</strong>
+                <small>在暗夜场景中照亮隐藏线索字迹</small>
+              </div>
+              <button class="ui-switch" id="btn-spotlight-egg" role="switch" aria-checked="false"><span class="switch-thumb"></span></button>
+            </div>
+          </div>
+
+          <!-- 卡片 2：当前周目 4 项隐藏数值进度条 -->
+          <div class="settings-card">
+            <div class="sc-title">当前周目命运数值</div>
+            <div class="stat-meter-list">
+              <div class="sm-item">
+                <div class="sm-top"><span><img class="hud-mini-icon" src="assets/ui_san_meter.png" alt="" /> 理智 SAN</span><b id="hud-san">100</b></div>
+                <div class="sm-bar"><div class="sm-fill san" id="bar-san" style="width:100%"></div></div>
+              </div>
+              <div class="sm-item">
+                <div class="sm-top"><span>⚖ L 怀疑度</span><b id="hud-suspicion">0</b></div>
+                <div class="sm-bar"><div class="sm-fill susp" id="bar-suspicion" style="width:0%"></div></div>
+              </div>
+              <div class="sm-item">
+                <div class="sm-top"><span><img class="hud-mini-icon" src="assets/ui_headband.png" alt="" /> 富江执着度</span><b id="hud-obsession">0</b></div>
+                <div class="sm-bar"><div class="sm-fill obs" id="bar-obsession" style="width:0%"></div></div>
+              </div>
+              <div class="sm-item">
+                <div class="sm-top"><span>✦ 硫克兴致</span><b id="hud-ryuk">50</b></div>
+                <div class="sm-bar"><div class="sm-fill ryuk" id="bar-ryuk" style="width:50%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片 3：21st.dev 社区配色色板快切 -->
+          <div class="settings-card span-2">
+            <div class="sc-title">主题配色</div>
+            <div class="settings-palette-row" id="settings-palette-row"></div>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <button class="hud-btn" id="btn-settings-gallery">章节与画廊</button>
+          <button class="hud-btn" id="btn-settings-title">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 角色立绘舞台层（透明抠图 RGBA 立绘） -->
+    <main id="stage-layer">
+      <div id="stage-portraits">
+        <div class="portrait-slot slot-left" id="slot-left"></div>
+        <div class="portrait-slot slot-center" id="slot-center"></div>
+        <div class="portrait-slot slot-right" id="slot-right"></div>
+      </div>
+
+      <!-- Q 版小人状态框（使用 light_chibi.png / tomie_chibi.png） -->
+      <aside id="chibi-box" class="hidden">
+        <div class="chibi-card">
+          <img class="chibi-avatar-img" id="chibi-avatar-img" src="assets/tomie_chibi.png" alt="" />
+          <div class="chibi-info">
+            <div class="chibi-name" id="chibi-name">川上富江</div>
+            <div class="chibi-mood" id="chibi-mood">♥ 早上好呀，夜神同学～</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 7. 视觉小说对话框（P3R 多层不对称斜切几何框）& 分支选择层 -->
+    <section id="dialogue-ui" class="hidden">
+      <div class="dialogue-wrapper anti-gravity">
+        <div class="dialogue-ghost-plate" aria-hidden="true"></div>
+        <div class="speaker-tag" id="speaker-tag">
+          <span class="speaker-chevron" aria-hidden="true">▸</span>
+          <span class="speaker-code" id="speaker-code">KIRA</span>
+          <span class="speaker-name" id="speaker-name">夜神月</span>
+        </div>
+        <div class="dialogue-box" id="dialogue-box" role="button" tabindex="0" aria-label="继续剧情">
+          <div class="dialogue-v2-sweep" aria-hidden="true"></div>
+          <div class="tide-line" aria-hidden="true"></div>
+          <p id="dialogue-text"></p>
+          <div class="dialogue-next-hint" id="dialogue-next-hint">
+            <span>NEXT</span>
+            <i class="p3r-diamond-caret" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+
+      <div id="choice-overlay" class="hidden">
+        <!-- 借鉴 21st.dev Closing Tiles Sphere：3D 记忆图块球体背景（可拖拽旋转、悬停选项加速、选定坍缩） -->
+        <div id="choice-sphere-stage" class="choice-sphere-stage" aria-hidden="true">
+          <div id="choice-sphere-pivot" class="choice-sphere-pivot"></div>
+        </div>
+        <div class="choice-content-wrap">
+          <div class="choice-header" id="choice-header">DECISION // 命运分歧</div>
+          <div id="choice-list" class="choice-list"></div>
+          <div class="choice-sphere-tip">拖动背景旋转记忆球　 /　 选择你的回答</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 第 5 章互动小游戏：废弃厂房实验台 -->
+    <section id="experiment-ui" class="minigame-overlay hidden">
+      <div class="mg-panel anti-gravity">
+        <div class="mg-header">
+          <span class="mg-kicker">MINI-GAME 01 // EXPERIMENT</span>
+          <h2 id="exp-title">废弃厂房死因验证实验</h2>
+          <p id="exp-desc"></p>
+        </div>
+        <div class="exp-clones-bar">
+          <span>当前厂房内富江个体数：</span>
+          <strong id="exp-clone-count">× 2</strong>
+        </div>
+        <div class="exp-grid" id="exp-grid"></div>
+        <div class="mg-log" id="exp-log">请选择一种死因写入死亡笔记，观察川上富江的反应。</div>
+        <button id="btn-exp-continue" class="p5-primary-btn hidden">▶ 锁定弱点【高温焚烧】，继续剧情</button>
+      </div>
+    </section>
+
+    <!-- 9. 第 10 章互动小游戏：死亡笔记精密填写 -->
+    <section id="deathnote-ui" class="minigame-overlay hidden">
+      <div class="mg-panel dn-panel anti-gravity">
+        <div class="mg-header">
+          <span class="mg-kicker">MINI-GAME 02 // DEATH NOTE</span>
+          <h2 id="dn-title">死亡笔记精密条件编排</h2>
+          <p id="dn-desc"></p>
+        </div>
+        <div class="dn-visual-preview">
+          <img src="assets/fx_deathnote_open.png" alt="死亡笔记" />
+          <div class="dn-written-lines" id="dn-written-lines">请在下方依次选择 3 项正确条款……</div>
+        </div>
+        <div class="dn-slots" id="dn-slots"></div>
+        <div class="mg-log" id="dn-log">每一步必须严丝合缝，不能留下任何让 L 抓住的破绽。</div>
+        <button id="btn-dn-submit" class="p5-primary-btn">✒ 落笔执行计划</button>
+      </div>
+    </section>
+
+    <!-- 10. 第 11 章终局小游戏：《弹丸论破》审讯室红黑言弹反击 -->
+    <section id="bullet-ui" class="hidden">
+      <div class="bullet-top-bar anti-gravity">
+        <div class="bullet-title">DEBATE　言弹对质</div>
+        <div class="bullet-progress">
+          <span>已击破矛盾：<b id="bullet-score">0</b> / 3</span>
+          <span>心理防线：<b id="bullet-hp">3</b> / 3</span>
+        </div>
+        <div class="bullet-hint" id="bullet-hint">
+          先选线索，再点击红色证言。
+        </div>
+      </div>
+
+      <div id="barrage-lane"></div>
+
+      <div id="dangan-crosshair" class="hidden" aria-hidden="true">
+        <img class="crosshair-v2-img" src="assets/ui_v2_crosshair.png" alt="" />
+        <div class="crosshair-label" id="crosshair-label">READY</div>
+      </div>
+
+      <div class="clue-dock">
+        <div class="clue-loaded-banner">
+          当前装填言弹：<strong id="loaded-clue-name">未装填（请点击下方卡牌）</strong>
+        </div>
+        <div class="card-fan clue-fan" id="clue-card-fan"></div>
+      </div>
+    </section>
+
+    <!-- 11. 月面唱片与标题导航 -->
+    <section id="title-screen" aria-label="审判之外主菜单">
+      <div class="tide-scene" aria-hidden="true">
+        <div class="tide-wall"></div>
+        <div class="tide-ink"></div>
+        <div class="tide-vinyl"><img src="assets/pv_vinyl_disc.png" alt=""><div></div></div>
+        <div class="tide-print">18:25</div>
+        <div class="tide-wake"></div>
+        <div class="tide-cast">
+          <img class="cast-back" src="assets/tomie_black.png" alt="">
+          <img class="cast-main" src="assets/light_writing.png" alt="">
+        </div>
+        <canvas id="tide-water"></canvas>
+        <div class="tide-sparks"></div>
+      </div>
+      <div class="tide-clock"><b>18<span>:</span>25</b><em>黄昏　/　DUSK</em></div>
+      <h1 class="tide-logo"><small>BEYOND JUDGMENT</small><strong>审判之外<i>。</i></strong></h1>
+      <nav id="tide-menu" aria-label="主菜单">
+        <button id="btn-start-game" class="tide-action current"><strong>START</strong><span>从序章开始</span></button>
+        <button id="btn-open-gallery" class="tide-action"><strong>ARCHIVE</strong><span>章节与画廊</span></button>
+        <button id="btn-quick-bullet" class="tide-action"><strong>DUEL</strong><span>言弹对质</span></button>
+        <button id="btn-play-op-pv" class="tide-action"><strong>REPLAY</strong><span>重播开场</span></button>
+        <button id="tide-settings" class="tide-action"><strong>CONFIG</strong><span>游戏设置</span></button>
+      </nav>
+      <button id="btn-title-p3r" type="button" aria-pressed="true"><i></i><span id="btn-title-p3r-label">深海动效</span></button>
+      <button id="tide-tarot" aria-haspopup="dialog" aria-label="展开塔罗速选">
+        <span class="tide-hand" aria-hidden="true"><img src="assets/arcana/ch05_experiment.webp" alt=""><img src="assets/arcana/ch03_verify.webp" alt=""><img src="assets/arcana/ch08_enter.webp" alt=""></span>
+        <span>塔罗速选 <b>↗</b></span>
+      </button>
+      <div class="tide-guide" aria-hidden="true"><kbd>↑</kbd> <kbd>↓</kbd> 选择　<kbd>ENTER</kbd> 确认</div>
+      <dialog id="tide-deck" aria-label="塔罗章节速选">
+        <div class="tide-deck-head"><h2>ARCANA <small>塔罗速选</small></h2><button id="deck-close" aria-label="关闭速选">✕</button></div>
+        <div class="tide-deck-row">
+          <button id="deck-prev" aria-label="上一张">‹</button>
+          <div id="tide-hand"></div>
+          <button id="deck-next" aria-label="下一张">›</button>
+        </div>
+        <div id="deck-description" aria-live="polite"></div>
+        <button id="deck-play">进入章节　▶</button>
+      </dialog>
+    </section>
+
+    <!-- 12. 结局展示页 -->
+    <section id="ending-screen" class="hidden">
+      <div class="ending-card anti-gravity">
+        <div class="ending-cg-box">
+          <img id="ending-cg-img" src="assets/cg_end_a1.jpg" alt="结局 CG" />
+          <img class="ending-v2-frame" src="assets/ui_v2_ending_frame.png" alt="" aria-hidden="true" />
+        </div>
+        <div class="ending-body">
+          <div class="ending-code" id="ending-code">ENDING A1 // CANON</div>
+          <h2 id="ending-title">审判之外</h2>
+          <p class="ending-summary" id="ending-summary"></p>
+          <blockquote class="ending-quote" id="ending-quote"></blockquote>
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="ending-actions">
+            <button id="btn-play-route-d" class="p5-primary-btn hidden">👁 进入隐藏篇：D. 增殖线（富江视角）</button>
+            <button id="btn-ending-gallery" class="p5-secondary-btn">☰ 章节与结局画廊</button>
+            <button id="btn-restart-title" class="p5-secondary-btn">↺ 返回标题画面</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. 章节跳转 / 5大结局 / 17张CG画廊 弹窗 -->
+    <div id="chapter-modal" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide anti-gravity">
+        <img class="modal-v2-corners" src="assets/ui_v2_modal_corners.png" alt="" aria-hidden="true" />
+        <div class="modal-top-row">
+          <h3>ARCHIVE<span>案件档案</span></h3>
+          <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="chapters">章节</button>
+            <button class="tab-btn" data-tab="endings">结局</button>
+            <button class="tab-btn" data-tab="cgs">CG 画廊</button>
+            <button class="tab-btn" data-tab="themes">主题配色</button>
+          </div>
+        </div>
+
+        <div id="tab-chapters" class="tab-pane active">
+          <div id="case-preview" aria-hidden="true"><img alt=""><div><b></b><strong></strong><p></p></div></div>
+          <div class="chapter-grid" id="modal-chapter-grid"></div>
+        </div>
+
+        <div id="tab-endings" class="tab-pane hidden">
+          <div class="ending-jump-grid" id="modal-ending-grid"></div>
+        </div>
+
+        <div id="tab-cgs" class="tab-pane hidden">
+          <div class="cg-gallery-grid" id="modal-cg-grid"></div>
+        </div>
+
+        <div id="tab-themes" class="tab-pane hidden">
+          <div class="theme-palette-grid" id="modal-theme-grid"></div>
+        </div>
+
+        <button class="hud-btn modal-close" id="btn-close-modal">✕　返回</button>
+      </div>
+    </div>
+
+    <!-- CG 放大预览灯箱 -->
+    <div id="cg-lightbox" class="modal-backdrop hidden">
+      <div class="lightbox-inner">
+        <img id="lightbox-img" src="" alt="" />
+        <div class="lightbox-title" id="lightbox-title"></div>
+      </div>
+    </div>
+
+    <!-- 14. 剧情视觉演出：毒蔷薇花庭（紧扣第3章河堤暮色·校服富江·18:25） -->
+    <section id="bloom-garden-ui" class="cine-egg-stage hidden">
+      <img class="cine-egg-bg" src="assets/bg_riverbank_sunset.jpg" alt="" />
+      <img class="cine-egg-portrait" src="assets/tomie_school.png" alt="" />
+      <div class="cine-egg-vignette bloom-vig"></div>
+      <canvas id="bloom-canvas"></canvas>
+      <div class="cine-egg-caption">
+        <span class="cine-kicker">CHAPTER 03 // 河堤暮色 · 18:25</span>
+        <p class="cine-quote">「河堤夕阳下，她笑得越是明艳，倒计时的秒针就越冰冷。」</p>
+      </div>
+      <div class="cine-continue-hint">移动鼠标拂起花瓣 · 点击任意位置继续剧情 ▸</div>
+    </section>
+
+    <!-- 15. 剧情视觉演出：结霜单面镜（紧扣第11章审讯室·L隔屏观察富江） -->
+    <section id="frost-glass-ui" class="modal-backdrop cine-egg-stage hidden">
+      <div class="frost-shell">
+        <div class="frost-pane" id="frost-pane">
+          <div class="frost-secret-under">
+            <img src="assets/cg_end_b.jpg" class="frost-under-img" alt="审讯室单面玻璃" />
+            <div class="frost-under-card">
+              <div class="frost-file-tag">CHAPTER 11 // L 审讯室单面镜观测记录</div>
+              <h3>隔离指令 · 严禁单独接触</h3>
+              <p>「川上富江的死亡记录与多处监控重叠全部属实。任何长时间、近距离接触她的人都会丧失判断力——绝不可让任何人单独与她共处，连我也只隔着单面玻璃观察。」</p>
+            </div>
+          </div>
+          <canvas id="frost-canvas"></canvas>
+          <img class="frost-crystals-tex" src="assets/fx_frost_crystals.png" alt="" />
+          <div class="frost-edge-glow"></div>
+        </div>
+        <div class="cine-continue-hint static">移动鼠标融化单面镜冰霜 · 点击任意位置继续剧情 ▸</div>
+      </div>
+    </section>
+
+    <!-- 16. 剧情视觉演出：德罗斯特无限递归隧道（紧扣第9章二楼卧室·精神恍惚被硫克吼醒） -->
+    <section id="droste-tunnel-ui" class="cine-egg-stage hidden">
+      <canvas id="droste-canvas"></canvas>
+      <div class="cine-egg-caption">
+        <span class="cine-kicker">CHAPTER 09 // 棋子 · 精神干涉</span>
+        <p class="cine-quote">「月！！醒醒，夜神月！！你要是变成楼下那副窝囊样，可太无聊了！」</p>
+      </div>
+      <div class="cine-continue-hint">移动鼠标偏移深渊 · 点击任意位置挣脱恍惚继续 ▸</div>
+    </section>
+
+    <!-- 17. 剧情视觉演出：L 徽标几何制图线（紧扣第4章L监控室首次登场） -->
+    <section id="blueprint-logo-ui" class="modal-backdrop cine-egg-stage hidden">
+      <div class="bp-shell">
+        <div class="bp-canvas-card" id="bp-canvas-card">
+          <svg id="bp-svg" class="bp-svg" viewBox="0 0 460 320" aria-label="L 几何制图徽标">
+            <g class="bp-guides" id="bp-guides">
+              <line class="bp-guide" x1="20" y1="160" x2="440" y2="160" />
+              <line class="bp-guide" x1="230" y1="16" x2="230" y2="304" />
+              <line class="bp-guide" x1="90" y1="20" x2="370" y2="300" />
+              <line class="bp-guide" x1="370" y1="20" x2="90" y2="300" />
+              <rect class="bp-guide" x="122" y="52" width="216" height="216" />
+              <rect class="bp-guide" x="156" y="86" width="148" height="148" />
+              <circle class="bp-guide" cx="230" cy="160" r="122" />
+              <circle class="bp-guide" cx="230" cy="160" r="88" />
+              <circle class="bp-guide" cx="230" cy="160" r="52" />
+              <circle class="bp-anchor" cx="156" cy="86" r="3" />
+              <circle class="bp-anchor" cx="304" cy="234" r="3" />
+              <circle class="bp-anchor" cx="230" cy="38" r="3" />
+              <circle class="bp-anchor" cx="230" cy="282" r="3" />
+              <text class="bp-label" x="356" y="64">R = 122.0</text>
+              <text class="bp-label" x="346" y="266">θ = 45.0°</text>
+              <text class="bp-label" x="34" y="42">CHAPTER 04</text>
+              <text class="bp-label" x="34" y="286">IDENTITY: L</text>
+            </g>
+            <g class="bp-emblem">
+              <polygon class="bp-stroke s1" points="230,38 352,160 230,282 108,160" />
+              <path class="bp-stroke s2" d="M 182 88 L 214 88 L 204 100 L 204 214 L 274 214 L 288 194 L 282 232 L 176 232 L 188 218 L 188 100 Z" />
+              <path class="bp-stroke s3" d="M 152 134 L 308 134 M 164 134 L 146 174 L 182 174 Z M 296 134 L 278 174 L 314 174 Z" />
+            </g>
+          </svg>
+        </div>
+        <div class="cine-continue-hint static">第4章 · L 监控室介入调查 · 点击任意位置继续剧情 ▸</div>
+      </div>
+    </section>
+
+    <!-- 18. 剧情视觉演出：KIRA 光纤流光徽标（紧扣第1章深夜书房·写下名字落笔瞬间） -->
+    <section id="fiber-logo-ui" class="cine-egg-stage hidden">
+      <img class="cine-egg-bg" src="assets/bg_light_room_night.jpg" alt="" />
+      <img class="cine-egg-portrait light-sil" src="assets/light_writing.png" alt="" />
+      <div class="cine-egg-vignette"></div>
+      <canvas id="fiber-canvas"></canvas>
+      <div class="cine-egg-caption">
+        <span class="cine-kicker">CHAPTER 01 // 深夜书房 · 第一笔裁决</span>
+        <p class="cine-quote">「间接杀人，同样有罪。——四十秒后，心脏麻痹。」</p>
+      </div>
+      <div class="cine-continue-hint">移动鼠标折射光纤 · 点击任意位置继续剧情 ▸</div>
+    </section>
+
+    <!-- 19. 剧情视觉演出：莫尔条纹视错觉文字（紧扣第2章端倪·死而复生的转学生） -->
+    <section id="moire-word-ui" class="cine-egg-stage hidden">
+      <img class="cine-egg-portrait moire-sil" src="assets/tomie_horror.png" alt="" />
+      <canvas id="moire-canvas"></canvas>
+      <div class="cine-egg-caption">
+        <span class="cine-kicker">CHAPTER 02 // 端倪 · 死而复生</span>
+        <p class="cine-quote">「昨夜明明已经死去——现在的你，究竟是什么东西？」</p>
+      </div>
+      <div class="cine-continue-hint">移动鼠标晃动莫尔波纹 · 点击任意位置继续剧情 ▸</div>
+    </section>
+
+    <div id="tide-wipe" aria-hidden="true"><i></i><i></i></div>
+  </div>
+
+  <script src="script_data.js"></script>
+  <script src="tide.js"></script>
+  <script src="rebuttal.js"></script>
+  <script src="judgment.js"></script>
+  <script src="soundtrack.js"></script>
+  <script src="engine.js"></script>
+  <script src="op_pv.js"></script>
+</body>
+</html>

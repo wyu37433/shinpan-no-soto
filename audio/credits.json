@@ -1,0 +1,34 @@
+{
+  "bgm_suspense.mp3": {
+    "sound_id": "874939",
+    "author": "NotMeat2020",
+    "license": "CC0 (Public Domain)",
+    "page_url": "https://freesound.org/people/NotMeat2020/sounds/874939/",
+    "audio_url": "https://cdn.freesound.org/previews/874/874939_16006776-hq.mp3",
+    "size_kb": 1086.3
+  },
+  "bgm_horror.mp3": {
+    "sound_id": "607205",
+    "author": "Fupicat",
+    "license": "CC0 (Public Domain)",
+    "page_url": "https://freesound.org/people/Fupicat/sounds/607205/",
+    "audio_url": "https://cdn.freesound.org/previews/607/607205_7724198-hq.mp3",
+    "size_kb": 498.1
+  },
+  "bgm_daily.mp3": {
+    "sound_id": "859607",
+    "author": "blankie.rest",
+    "license": "CC0 (Public Domain)",
+    "page_url": "https://freesound.org/people/blankie.rest/sounds/859607/",
+    "audio_url": "https://cdn.freesound.org/previews/859/859607_15820073-hq.mp3",
+    "size_kb": 2445.5
+  },
+  "bgm_climax.mp3": {
+    "sound_id": "819267",
+    "author": "Johnmode",
+    "license": "CC0 (Public Domain)",
+    "page_url": "https://freesound.org/people/Johnmode/sounds/819267/",
+    "audio_url": "https://cdn.freesound.org/previews/819/819267_17591071-hq.mp3",
+    "size_kb": 581.7
+  }
+}
