@@ -25,9 +25,9 @@
 .tide-print{position:absolute;left:-2%;top:23%;font:1000 italic min(23vw,44vh)/1 var(--display);letter-spacing:-.105em;color:transparent;-webkit-text-stroke:2px white;opacity:.54;transform:rotate(-9deg) skew(-4deg)}
 .tide-cast{transform:translate(var(--dx),var(--dy));transition:transform .45s ease-out}
 .tide-cast img{position:absolute;transform:translateX(-50%);transition:filter .28s,translate .55s var(--cut)}
-.cast-back{height:min(106vh,67vw);top:13%;left:46%;filter:grayscale(1) brightness(1.28) contrast(1.16) drop-shadow(8px 2px 0 #0423b2);opacity:.97}
+.cast-back{height:min(106vh,67vw);top:13%;left:46%;filter:saturate(.9) brightness(1.04) contrast(1.02) drop-shadow(8px 2px 0 #0423b2);opacity:.97}
 .cast-main{height:min(120vh,77vw);top:5%;left:22%;filter:drop-shadow(-.61vmin .15vmin white) drop-shadow(1.02vmin 0 #0026c9)}
-#title-screen:is([data-command=btn-open-gallery],[data-command=btn-play-op-pv]) .cast-main{filter:grayscale(1) contrast(1.15) drop-shadow(-.6vmin 0 #02e2ff);translate:-2% 2%}
+#title-screen:is([data-command=btn-open-gallery],[data-command=btn-play-op-pv]) .cast-main{filter:saturate(.9) contrast(1.03) drop-shadow(-.6vmin 0 #02e2ff);translate:-2% 2%}
 #title-screen:is([data-command=btn-open-gallery],[data-command=btn-play-op-pv]) .cast-back{filter:drop-shadow(.7vmin 0 white);translate:1% -3%}
 #title-screen:is([data-command=btn-open-gallery],[data-command=btn-play-op-pv]) .tide-vinyl div{transform:scale(.81)}
 #tide-water{position:absolute;bottom:0;left:0;width:100%;height:17%;background:linear-gradient(#0197faee,#0438d9 59%,#031454);border-top:2px solid #9dfff8}
@@ -223,7 +223,14 @@
 #dialogue-next-hint.writing{opacity:0}
 #dialogue-box .tide-line{position:absolute;left:0;right:0;height:3px;top:2px;background:var(--signal);transform-origin:left;transition:scale .4s var(--cut)}
 #dialogue-box .tide-line:before{content:'';position:absolute;top:3px;height:2px;width:100%;background:#f2fdff}
-#game-root .portrait-slot.dimmed{opacity:.87;filter:grayscale(1) contrast(1.13) brightness(.68)}
+/* Keep dark weather textures between the CG (6) and the portraits (8).
+   Props and transitions stay in the foreground (12). */
+#scene-atmosphere{position:absolute;inset:0;z-index:7;pointer-events:none}
+#game-root .portrait-slot.dimmed{opacity:1;filter:brightness(.98) saturate(.94)}
+#game-root .portrait-slot:not(.speaking) .portrait-img{
+  filter:drop-shadow(0 0 2px rgba(165,222,255,.76)) drop-shadow(0 8px 16px rgba(0,8,24,.58))
+}
+#game-root[data-theme="tomie"] #stage-layer{filter:saturate(.86) contrast(1.03)}
 #game-root.p3r-mode .portrait-slot.speaking .portrait-img{filter:drop-shadow(-5px 2px 0 #00cfff) drop-shadow(7px 6px 0 #0220ad)}
 #game-root #choice-overlay{background:linear-gradient(121deg,#0028aecc,#0062e8af 38%,#010c26f0);backdrop-filter:none}
 #choice-header{transform:rotate(-5deg) skew(-10deg);font:900 italic clamp(18px,3.9vmin,48px) var(--display);background:white;color:#031638;letter-spacing:-.03em;align-self:flex-start;padding:.25em .9em;border:none;box-shadow:6px 6px #0459e5;margin-bottom:4vh}

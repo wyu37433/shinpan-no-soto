@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>审判之外 · 12章多线视觉小说</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="tide.css" />
-  <link rel="stylesheet" href="ui_v2.css" />
+  <link rel="stylesheet" href="tide.css?v=cast-2" />
+  <link rel="stylesheet" href="ui_v2.css?v=cast-2" />
 </head>
 <body>
   <!-- 主游戏容器：data-theme 控制 p5 / yuzu / tomie / dangan / fate 五大视觉画风 -->
@@ -26,21 +26,57 @@
     </div>
 
     <!-- 3. 实装动画资产与画风特效层 -->
-    <div id="fx-layer">
-      <!-- 动态叠加的 14 种动画素材容器 -->
+    <div id="scene-atmosphere" aria-hidden="true">
       <div id="fx-asset-rain" class="fx-screen-img hidden"><img src="assets/fx_rain.png" alt="" /></div>
       <div id="fx-asset-fire" class="fx-screen-img hidden"><img src="assets/fx_fire.png" alt="" /></div>
       <div id="fx-asset-police" class="fx-screen-img hidden"><img src="assets/fx_police_light.png" alt="" /></div>
       <div id="fx-asset-cctv" class="fx-screen-img hidden"><img src="assets/fx_cctv_frame.png" alt="" /></div>
       <div id="fx-asset-aura" class="fx-screen-img hidden"><img src="assets/fx_aura_red_green.png" alt="" /></div>
-      <div id="fx-asset-apple-burst" class="fx-screen-img hidden"><img src="assets/fx_apple_burst.png" alt="" /></div>
-      <div id="fx-asset-knife" class="fx-screen-img hidden"><img src="assets/fx_knife_glint.png" alt="" /></div>
       <div id="fx-asset-embers" class="fx-screen-img hidden"><img src="assets/fx_embers_overlay.png" alt="" /></div>
       <div id="fx-asset-rain-glass" class="fx-screen-img hidden"><img src="assets/fx_rain_glass.png" alt="" /></div>
-      <div id="fx-asset-feathers" class="fx-alpha-img hidden"><img src="assets/fx_black_feathers.png" alt="" /></div>
       <div id="fx-asset-halftone-frame" class="fx-multiply-img hidden"><img src="assets/fx_halftone_frame.png" alt="" /></div>
-      <div id="fx-asset-p3r-shatter" class="fx-screen-img hidden"><img src="assets/fx_glass_shatter_p3r.png" alt="" /></div>
       <div id="fx-asset-rebirth-veins" class="fx-screen-img fx-rebirth-veins hidden"><img src="assets/fx_rebirth_veins.png" alt="" /></div>
+      <div id="fx-asset-knife" class="fx-screen-img hidden"><img src="assets/fx_knife_glint.png" alt="" /></div>
+      <div id="fx-asset-feathers" class="fx-alpha-img hidden"><img src="assets/fx_black_feathers.png" alt="" /></div>
+      <div id="fx-apple-particles" class="hidden"></div>
+      <div class="spotlight-veil" id="spotlight-veil"></div>
+      <div id="fx-prop-brick" class="fx-prop-popup brick-cinema hidden">
+        <div class="brick-cinema-stage">
+          <div class="brick-flashlight"></div>
+          <div class="brick-wall-wrap">
+            <img src="assets/fx_brick_wall_v2.jpg" class="brick-wall-img" alt="湿润苔藓石砖墙空洞" />
+            <div class="brick-void-glow"></div>
+            <img src="assets/fx_brick_stone_cover.png" class="brick-loose-stone-img" alt="可抽离石砖盖板" />
+            <div class="brick-dust d1"></div>
+            <div class="brick-dust d2"></div>
+            <div class="brick-dust d3"></div>
+            <div class="brick-dust d4"></div>
+            <div class="brick-dust d5"></div>
+            <div class="brick-dust d6"></div>
+            <div class="brick-dust d7"></div>
+          </div>
+          <div class="brick-empty-stamp">EMPTY // 笔记不翼而飞</div>
+        </div>
+      </div>
+      <!-- CSS 画风滤镜层（黑白网点 / 暗角 / 柚子柔光 / 荧光粉 / P3R水下光束） -->
+      <div id="fx-halftone" class="fx-overlay"></div>
+      <div id="fx-vignette" class="fx-overlay"></div>
+      <div id="fx-yuzu-sunlight" class="fx-overlay"></div>
+      <div id="fx-pink-splatter" class="fx-overlay"></div>
+
+      <!-- P3R 专属动效层：手绘水下丁达尔光束 -->
+      <div id="p3r-caustics" class="fx-overlay">
+        <img class="p3r-caustics-tex" src="assets/fx_p3r_caustics.png" alt="" />
+        <div class="p3r-ray ray-1"></div>
+        <div class="p3r-ray ray-2"></div>
+        <div class="p3r-ray ray-3"></div>
+      </div>
+    </div>
+
+    <div id="fx-layer">
+      <!-- 前景演出、道具和转场 -->
+      <div id="fx-asset-apple-burst" class="fx-screen-img hidden"><img src="assets/fx_apple_burst.png" alt="" /></div>
+      <div id="fx-asset-p3r-shatter" class="fx-screen-img hidden"><img src="assets/fx_glass_shatter_p3r.png" alt="" /></div>
 
       <!-- 道具特写弹窗：手表 18:25 / 纸条 / 摊开笔记 / 硫克侧影 / 送餐口 / 空砖墙 / 苹果粒子 -->
       <div id="fx-prop-watch" class="fx-prop-popup hidden">
@@ -67,42 +103,10 @@
           <div class="door-slot-scan"></div>
         </div>
       </div>
-      <div id="fx-prop-brick" class="fx-prop-popup brick-cinema hidden">
-        <div class="brick-cinema-stage">
-          <div class="brick-flashlight"></div>
-          <div class="brick-wall-wrap">
-            <img src="assets/fx_brick_wall_v2.jpg" class="brick-wall-img" alt="湿润苔藓石砖墙空洞" />
-            <div class="brick-void-glow"></div>
-            <img src="assets/fx_brick_stone_cover.png" class="brick-loose-stone-img" alt="可抽离石砖盖板" />
-            <div class="brick-dust d1"></div>
-            <div class="brick-dust d2"></div>
-            <div class="brick-dust d3"></div>
-            <div class="brick-dust d4"></div>
-            <div class="brick-dust d5"></div>
-            <div class="brick-dust d6"></div>
-            <div class="brick-dust d7"></div>
-          </div>
-          <div class="brick-empty-stamp">EMPTY // 笔记不翼而飞</div>
-        </div>
-      </div>
       <div id="fx-prop-ryuk" class="fx-ryuk-edge hidden">
         <img src="assets/fx_ryuk_shadow.png" alt="硫克探身" />
       </div>
-      <div id="fx-apple-particles" class="hidden"></div>
 
-      <!-- CSS 画风滤镜层（黑白网点 / 暗角 / 柚子柔光 / 荧光粉 / P3R水下光束与几何遮罩） -->
-      <div id="fx-halftone" class="fx-overlay"></div>
-      <div id="fx-vignette" class="fx-overlay"></div>
-      <div id="fx-yuzu-sunlight" class="fx-overlay"></div>
-      <div id="fx-pink-splatter" class="fx-overlay"></div>
-
-      <!-- P3R 专属动效层：手绘水下丁达尔光束 + 边缘倾斜几何遮罩 + 点击水波纹 + 多边形玻璃碎裂 Canvas -->
-      <div id="p3r-caustics" class="fx-overlay">
-        <img class="p3r-caustics-tex" src="assets/fx_p3r_caustics.png" alt="" />
-        <div class="p3r-ray ray-1"></div>
-        <div class="p3r-ray ray-2"></div>
-        <div class="p3r-ray ray-3"></div>
-      </div>
       <div id="p3r-corner-masks" class="fx-overlay">
         <div class="p3r-geo-tl"></div>
         <div class="p3r-geo-br"></div>
@@ -185,7 +189,6 @@
 
       <!-- 隐藏彩蛋：Cursor Spotlight（借鉴 21st.dev cursor-spotlight，对话内实时聚光灯探照隐藏线索） -->
       <div id="cursor-spotlight-layer" class="hidden" aria-hidden="true">
-        <div class="spotlight-veil" id="spotlight-veil"></div>
         <div class="spotlight-ring" id="spotlight-ring"></div>
         <div class="spotlight-clues" id="spotlight-clues"></div>
       </div>
@@ -683,9 +686,9 @@
   <script src="script_data.js"></script>
   <script src="tide.js"></script>
   <script src="rebuttal.js"></script>
-  <script src="judgment.js"></script>
+  <script src="judgment.js?v=cast-2"></script>
   <script src="soundtrack.js"></script>
-  <script src="engine.js"></script>
+  <script src="engine.js?v=cast-2"></script>
   <script src="op_pv.js"></script>
 </body>
 </html>

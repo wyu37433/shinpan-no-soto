@@ -365,9 +365,9 @@ const Judgment = (() => {
 
     // 3. 电影压暗渐晕，突出画面焦点与文字可读性
     const vig = c.createRadialGradient(0, 0, Math.min(W, H) * 0.22, 0, 0, Math.max(W, H) * 0.72);
-    vig.addColorStop(0, 'rgba(4,6,20,0.06)');
-    vig.addColorStop(0.7, 'rgba(4,6,20,0.34)');
-    vig.addColorStop(1, 'rgba(4,6,20,0.82)');
+    vig.addColorStop(0, 'rgba(4,6,20,0)');
+    vig.addColorStop(0.7, 'rgba(4,6,20,0.10)');
+    vig.addColorStop(1, 'rgba(4,6,20,0.46)');
     box(-W / 2, -H / 2, W, H, vig);
 
     // 4. 分模式专属剧场特效层

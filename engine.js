@@ -591,6 +591,7 @@
   }
 
   function clearAllFx() {
+    clearCutIn();
     [
       'fx-asset-rain', 'fx-asset-fire', 'fx-asset-police', 'fx-asset-cctv',
       'fx-asset-aura', 'fx-asset-apple-burst', 'fx-asset-knife',
@@ -672,6 +673,12 @@
     }
   }
 
+  let cutInTimer;
+  function clearCutIn() {
+    clearTimeout(cutInTimer);
+    $('fx-cutin').classList.add('hidden');
+  }
+
   function showCutIn(sub, title, duration = 1250, cutinKey = null) {
     const preset = cutinKey && DATA.cutins && DATA.cutins[cutinKey];
     $('cutin-sub').textContent = sub || (preset ? preset.sub : "NO, THAT'S WRONG!");
@@ -690,7 +697,7 @@
     SFX.shatter();
     P3R.shatter();
     triggerFlashAndShake(true);
-    setTimeout(() => el.classList.add('hidden'), duration);
+    cutInTimer = setTimeout(clearCutIn, duration);
   }
 
   function renderPortraits(portraits, speakerId, anim) {
@@ -754,6 +761,7 @@
     $('dangan-crosshair').classList.add('hidden');
     $('chibi-box').classList.add('hidden');
     $('cg-layer').classList.add('hidden');
+    renderPortraits(null, null, null);
     CursorSpotlight.setActive(false);
     DeductionMarquee.hide();
     clearAllFx();
@@ -949,7 +957,7 @@
 
     if (line.theme || line.bgm) setTheme(line.theme || $('game-root').getAttribute('data-theme'), line.bgm || null);
     if (line.bg) setBackground(line.bg);
-    if (line.cg !== undefined) setCG(line.cg);
+    setCG(line.cg ?? null);
     applyFxList(line.fx || []);
     setChibi(line.chibi || null);
 
@@ -960,12 +968,8 @@
     }
     if (line.anim === 'shake') triggerFlashAndShake(true);
 
-    // 若显示全屏 CG，则不叠放半身立绘避免遮挡
-    if (line.cg) {
-      renderPortraits(null, null, null);
-    } else {
-      renderPortraits(line.portraits || {}, line.speaker, line.anim);
-    }
+    // CG 与立绘可以同时出现在剧本中。立绘始终在插画和环境特效前方。
+    renderPortraits(line.portraits || {}, line.speaker, line.anim);
 
     const charDef = DATA.characters[line.speaker] || DATA.characters.narrator;
     $('speaker-code').textContent = charDef.code;
@@ -2250,12 +2254,12 @@
       const cy = h / 2 + this.vanishY;
 
       // 隧道核心的富江惊悚剪影
-      if (this.centerImg && this.centerImg.complete) {
+      if (this.centerImg?.naturalHeight) {
         const pulse = 1 + Math.sin(this.phase * 2.4) * 0.06;
-        const imgH = Math.min(w, h) * 0.22 * pulse;
-        const imgW = imgH * 0.75;
+        const imgH = Math.min(w, h) * 0.32 * pulse;
+        const imgW = imgH * this.centerImg.naturalWidth / this.centerImg.naturalHeight;
         ctx.save();
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 1;
         ctx.drawImage(this.centerImg, cx - imgW / 2, cy - imgH / 2, imgW, imgH);
         ctx.restore();
       }
@@ -2936,7 +2940,7 @@
       // 1. 清除画布保持透明，透出背后富江惊悚剪影，再铺半透莫尔光栅
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(6, 6, 10, 0.42)';
+      ctx.fillStyle = 'rgba(6, 6, 10, 0.12)';
       ctx.fillRect(0, 0, w, h);
 
       const spacing = 9.5;
